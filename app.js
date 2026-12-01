@@ -29,7 +29,6 @@
     ['R workflow · 1:00', 'Walk through the five steps; click Run on 2 or 3 of them. Read, describe/plot, reshape to one row per learner, test, then robustness (Wilcoxon, Holm, correlation, power). All in a Quarto file with comments.'],
     ['Results · 0:55', 'Hover the lines. 28.6 to 29.6 pauses per minute. t(7) = 0.49, p = .64, CI from −3.9 to 5.9, dz = 0.17. Five learners paused more, three paused less. Compare with the show of hands.'],
     ['What the stats say · 0:55', 'Three guideline questions: why statistics, what they say, what it means. The interval crosses 0, so we fail to reject H0. Toggle “what we could have detected”: with n = 8 only about a 7 pauses/min change would show up. Inconclusive, not “no effect”.'],
-    ['Extra checks · 0:35', 'Secondary measures: nothing after Holm correction. Practice vs change: rho = .57 but p = .14, and the direction is the opposite of what we hoped, so treat it as a hint at most.'],
     ['Conclusions · 0:50', 'Three takeaways. Click each limitation chip to show how a follow-up would fix it. Close with: bigger sample, control group, minimum practice, richer measures.'],
     ['Deniz’s question · 0:15', 'Read Deniz’s question out loud.'],
     ['My answer · 0:20', 'Read the answer. Link it back to the limitations.'],
@@ -144,7 +143,7 @@
   let giftLoaded = false;
   function loadGift() { if (giftLoaded) return; const f = $('#gift-frame'); f.removeAttribute('loading'); f.src = f.dataset.src; giftLoaded = true; }
   function onEnter(i) {
-    if (i >= 11) loadGift(); // start loading the Gift Menu a few slides early so it is ready
+    if (i >= 10) loadGift(); // start loading the Gift Menu a few slides early so it is ready
     if (slides[i].dataset.title === 'Analysis in R') runR();
     if (slides[i].dataset.title === 'Results') drawSlope();
     if (slides[i].dataset.title === 'What the statistics say') drawCI(ciMode);
@@ -347,21 +346,6 @@
   }
   $$('#ci-seg button').forEach(b => b.onclick = () => drawCI(b.dataset.m));
   drawCI('ci');
-
-  /* ---------- slide 10: dose scatter ---------- */
-  (function () {
-    const svg = $('#dose-svg'), W = 520, H = 330, m = { l: 52, r: 18, t: 16, b: 44 };
-    const x = v => m.l + v / 200 * (W - m.l - m.r), y = v => H - m.b - (v + 10) / 22 * (H - m.t - m.b);
-    [-10, -5, 0, 5, 10].forEach(v => { el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? C.ink : '#EFE8D8', 'stroke-dasharray': v === 0 ? '5 4' : '' }, svg); el('text', { x: m.l - 8, y: y(v) + 5, 'text-anchor': 'end', 'font-size': 13, fill: C.muted }, svg, (v > 0 ? '+' : '') + v); });
-    [0, 50, 100, 150, 200].forEach(v => el('text', { x: x(v), y: H - 24, 'text-anchor': 'middle', 'font-size': 13, fill: C.muted }, svg, v));
-    el('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 14, fill: C.ink }, svg, 'total Langogo practice (minutes)');
-    el('text', { x: 4, y: 12, 'font-size': 13, fill: C.muted }, svg, 'change in pauses/min');
-    const xm = mean(L.map(l => l.min)), ym = mean(L.map(l => l.d)), b = L.reduce((a, l) => a + (l.min - xm) * (l.d - ym), 0) / L.reduce((a, l) => a + (l.min - xm) ** 2, 0), a0 = ym - b * xm;
-    el('line', { x1: x(0), y1: y(a0), x2: x(200), y2: y(a0 + b * 200), stroke: C.red, 'stroke-width': 2.5, opacity: .8 }, svg);
-    L.forEach(l => { const c = el('circle', { cx: x(l.min), cy: y(l.d), r: 8, fill: C.green, stroke: '#fff', 'stroke-width': 2, style: 'cursor:pointer' }, svg);
-      const on = () => { c.setAttribute('fill', C.orange); $('#dose-hint').innerHTML = '<b>' + l.id + '</b>: ' + l.min + ' min of practice → ' + (l.d > 0 ? '+' : '') + l.d.toFixed(1) + ' pauses/min'; };
-      c.onmouseenter = on; c.onclick = on; c.onmouseleave = () => c.setAttribute('fill', C.green); });
-  })();
 
   /* ---------- slide 11: limitations ---------- */
   (function () {
