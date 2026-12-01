@@ -21,18 +21,18 @@
   /* ---------- notes (speaker script + time budget, total ≈ 10:00) ---------- */
   const NOTES = [
     ['Title · 0:15', 'Hi everyone. I asked a simple question: if you practise speaking French in an app for two weeks, do you pause less when you talk? Press F for full screen.'],
-    ['Question · 0:50', 'Langogo is my low-anxiety speaking app. The research question and the two hypotheses in plain words: H0 = no change, H1 = some change. Ask for a show of hands and click the tally buttons. Come back to the tally on the results slide.'],
+    ['Question · 0:50', 'Langogo is my low-anxiety speaking app. The research question and the two hypotheses in plain words: H0 = no change, H1 = some change.'],
     ['Design · 0:45', 'One group, tested before and after: T1, two weeks of practice, T2. Click each box. 8 learners × 2 time points × 2 tasks = 32 recordings. Each person is their own control.'],
     ['Data collection · 0:40', 'Who: 8 volunteers, A2 to B2. What: two unprepared monologues. Hover the bars: practice ranged from 5 to 183 minutes; only two people reached the 120-minute goal. Remember this for the discussion.'],
     ['Measuring a pause · 0:50', 'Use the slider: a pause is any silence of at least 0.25 s. Slide it to show how the count changes with the rule. A script did this automatically, so I could not bias it as the app developer. Outcome: pauses per minute.'],
     ['Why a paired t-test · 0:50', 'Same people twice, so the scores are not independent. Toggle raw scores (huge overlap) vs each person’s change. The t-test asks: is the average change different from 0? Assumption: differences roughly normal, checked with Shapiro-Wilk.'],
     ['R workflow · 1:00', 'Walk through the five steps; click Run on 2 or 3 of them. Read, describe/plot, reshape to one row per learner, test, then robustness (Wilcoxon, Holm, correlation, power). All in a Quarto file with comments.'],
-    ['Results · 0:55', 'Hover the lines. 28.6 to 29.6 pauses per minute. t(7) = 0.49, p = .64, CI from −3.9 to 5.9, dz = 0.17. Five learners paused more, three paused less. Compare with the show of hands.'],
+    ['Results · 0:55', 'Hover the lines. 28.6 to 29.6 pauses per minute. t(7) = 0.49, p = .64, CI from −3.9 to 5.9, dz = 0.17. Five learners paused more, three paused less.'],
     ['What the stats say · 0:55', 'Three guideline questions: why statistics, what they say, what it means. The interval crosses 0, so we fail to reject H0. Toggle “what we could have detected”: with n = 8 only about a 7 pauses/min change would show up. Inconclusive, not “no effect”.'],
     ['Conclusions · 0:50', 'Three takeaways. Click each limitation chip to show how a follow-up would fix it. Close with: bigger sample, control group, minimum practice, richer measures.'],
     ['Deniz’s question · 0:15', 'Read Deniz’s question out loud.'],
     ['My answer · 0:20', 'Read the answer. Link it back to the limitations.'],
-    ['Gift Menu · 0:30', 'A quick look at the Gift Menu in the app: flowers earned by practising become gifts. The backend has been warming up since this page opened. Click the orange button if you want it full size.'],
+    ['Gift Menu · 0:30', 'A quick look at the Gift Menu in the app: flowers earned by practising become gifts. Click the orange button to open the live page.'],
     ['Thank you · 0:25', 'Thank Dr. Wiener and the whole class. Click “Send some flowers”.']
   ];
 
@@ -113,13 +113,7 @@
   /* ---------- warm-up of the Langogo backend (Render free instance sleeps when idle) ---------- */
   const BACKEND = 'https://langogo.onrender.com/health';
   let warmReady = false;
-  function setWarm(state) {
-    const pill = $('#warm-pill'), card = $('#warm-card');
-    const ok = state === 'ready';
-    pill.classList.toggle('ok', ok); $('span', pill).textContent = ok ? 'Langogo server: awake ✓' : (state === 'unsure' ? 'Langogo server: still trying…' : 'Langogo server: waking up…');
-    $('.dot', pill).classList.toggle('ok', ok);
-    card.classList.toggle('ok', ok); $('#warm-text').textContent = ok ? 'Langogo server is awake: the Gift Menu will open instantly.' : 'Warming up the Langogo server…';
-  }
+  function setWarm() { /* warm-up runs silently; nothing is shown on screen */ }
   async function pingOnce() {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 80000);
     try { const r = await fetch(BACKEND, { cache: 'no-store', signal: ctl.signal }); clearTimeout(to); return r.ok; }
@@ -140,20 +134,11 @@
   warmLoop();
 
   /* ---------- per-slide entry hooks ---------- */
-  let giftLoaded = false;
-  function loadGift() { if (giftLoaded) return; const f = $('#gift-frame'); f.removeAttribute('loading'); f.src = f.dataset.src; giftLoaded = true; }
   function onEnter(i) {
-    if (i >= 10) loadGift(); // start loading the Gift Menu a few slides early so it is ready
     if (slides[i].dataset.title === 'Analysis in R') runR();
     if (slides[i].dataset.title === 'Results') drawSlope();
     if (slides[i].dataset.title === 'What the statistics say') drawCI(ciMode);
   }
-
-  /* ---------- slide 2: show-of-hands tally ---------- */
-  const votes = (() => { try { return JSON.parse(localStorage.getItem('votes')) || { less: 0, same: 0, more: 0 }; } catch (e) { return { less: 0, same: 0, more: 0 }; } })();
-  function paintVotes() { $$('#poll [data-vote]').forEach(b => { const k = b.dataset.vote; if (votes[k] != null && $('b', b)) $('b', b).textContent = votes[k]; }); try { localStorage.setItem('votes', JSON.stringify(votes)); } catch (e) {} }
-  $$('#poll [data-vote]').forEach(b => b.onclick = () => { const k = b.dataset.vote; if (k === 'reset') { votes.less = votes.same = votes.more = 0; } else votes[k]++; paintVotes(); });
-  paintVotes();
 
   /* ---------- slide 3: design timeline ---------- */
   const TL = {
