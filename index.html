@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does Two Weeks of Langogo Practice Change How Often Learners Pause? · Daniel Long</title>
+<meta name="description" content="Intro to R final project presentation: a paired-sample study of pausing in spontaneous French speech.">
+<link rel="preconnect" href="https://langogo.onrender.com" crossorigin>
+<link rel="dns-prefetch" href="https://langogo-v3.vercel.app">
+<link rel="stylesheet" href="styles.css">
+<!-- Warm the Langogo backend the moment this page starts loading (before any script runs). -->
+<script>
+  (function () { try { fetch('https://langogo.onrender.com/health', { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {} })();
+</script>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 1 · TITLE -->
+    <section class="slide title-slide" data-title="Title">
+      <div class="petals" aria-hidden="true"></div>
+      <div class="kicker">Intro to R · Fall 2026 · Final Project</div>
+      <h1>Does two weeks of <span class="hl">Langogo</span> practice change how often learners <span class="hl2">pause</span>?</h1>
+      <p class="sub">A paired-sample study of spontaneous French speech</p>
+      <div class="byline"><b>Daniel Long</b><span>Carnegie Mellon University</span></div>
+      <button class="cta" data-go="1">Start the talk <span>→</span></button>
+      <p class="hint">Press <kbd>F</kbd> for full screen · <kbd>←</kbd> <kbd>→</kbd> to move · <kbd>N</kbd> notes · <kbd>T</kbd> timer</p>
+    </section>
+
+    <!-- 2 · QUESTION -->
+    <section class="slide" data-title="Research question">
+      <div class="eyebrow">1 · The question</div>
+      <h2>Speaking is what learners want most, and practise least</h2>
+      <div class="cols two">
+        <div class="card">
+          <h3>The idea</h3>
+          <p><b>Langogo</b> is a low-anxiety French speaking app: say a line, get instant feedback, retry as often as you like.</p>
+          <p>Apps promise “more fluent speech”. But does a short stretch of app use change how people speak when they are <b>not</b> reading a script?</p>
+          <p class="muted">Pausing is easy to hear, easy to measure from audio, and easy to explain, so it is my fluency measure.</p>
+        </div>
+        <div class="card rq">
+          <h3>Research question</h3>
+          <p class="big">Do intermediate French learners <b>pause less often</b> in spontaneous speech after two weeks of Langogo practice?</p>
+          <div class="hyp">
+            <div><span class="tag">H₀</span> No change: the average difference (after − before) is <b>0</b>.</div>
+            <div><span class="tag alt">H₁</span> There is a change: the average difference is <b>not 0</b>.</div>
+          </div>
+          <p class="muted small">Two-sided test, α = .05 (prior work does not clearly predict a direction).</p>
+        </div>
+      </div>
+      <div class="poll" id="poll">
+        <span class="poll-q">Show of hands: after two weeks, learners pause…</span>
+        <button data-vote="less">Less <b>0</b></button>
+        <button data-vote="same">About the same <b>0</b></button>
+        <button data-vote="more">More <b>0</b></button>
+        <button class="ghost" data-vote="reset" title="Reset tally">↺</button>
+      </div>
+    </section>
+
+    <!-- 3 · DESIGN -->
+    <section class="slide" data-title="Experimental design">
+      <div class="eyebrow">2 · Experimental design</div>
+      <h2>One group, tested twice: every learner is their own control</h2>
+      <div class="timeline" id="timeline">
+        <button class="node active" data-node="t1"><i>Week 0</i><b>T1 · Pre-test</b><span>2 unplanned recordings</span></button>
+        <div class="bar"><span>2 weeks of Langogo<br><small>goal ≥ 4 sessions/week · ~15 min</small></span></div>
+        <button class="node" data-node="t2"><i>Week 3</i><b>T2 · Post-test</b><span>2 parallel recordings</span></button>
+      </div>
+      <div class="detail" id="timeline-detail"></div>
+      <div class="chips">
+        <div><b>8</b> learners</div><div><b>2</b> time points</div><div><b>2</b> tasks each</div><div><b>32</b> recordings</div><div><b>1</b> outcome: pauses / min</div>
+      </div>
+    </section>
+
+    <!-- 4 · DATA COLLECTION -->
+    <section class="slide" data-title="Data collection">
+      <div class="eyebrow">3 · Data collection</div>
+      <h2>Who took part, what they did, how much they practised</h2>
+      <div class="cols three">
+        <div class="card">
+          <h3>Who</h3>
+          <p><b>8</b> university students, ages 18–23 (M = 20.3), 1–6 years of French. Volunteers; informed consent; identified only by codes.</p>
+          <div id="cefr" class="cefr"></div>
+        </div>
+        <div class="card">
+          <h3>What they did</h3>
+          <p>Two <b>unprepared</b> monologues (≤ 2 min) on their own phone, at T1 and T2:</p>
+          <ul><li>a six-picture <b>story</b></li><li>a short <b>opinion</b> task</li></ul>
+          <p class="muted small">Parallel versions at T1 and T2. The app logged each learner’s practice minutes.</p>
+        </div>
+        <div class="card wide">
+          <h3>Practice was very uneven <small>(minutes, from the app log)</small></h3>
+          <div id="dose-bars"></div>
+          <p class="muted small" id="dose-note">Hover a bar. Only 2 of 8 reached the 120-minute target (median 47 min).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · MEASURING A PAUSE -->
+    <section class="slide" data-title="Measuring pauses">
+      <div class="eyebrow">3 · Data collection → measurement</div>
+      <h2>A computer, not me, counted the pauses</h2>
+      <div class="steps" id="pipe">
+        <button class="step on" data-s="0"><b>1</b>Audio → 16 kHz</button>
+        <button class="step" data-s="1"><b>2</b>Cut into 10 ms frames</button>
+        <button class="step" data-s="2"><b>3</b>Loud = speech, quiet = silence</button>
+        <button class="step" data-s="3"><b>4</b>Silence ≥ 0.25 s = a pause</button>
+      </div>
+      <div class="card wave-card">
+        <div class="wave-head">
+          <div>Minimum silence that counts as a pause: <b id="thr-val">0.25</b> s</div>
+          <input id="thr" type="range" min="0.05" max="0.8" step="0.05" value="0.25" aria-label="Minimum pause length in seconds">
+          <div class="wave-out"><span id="wave-n">0</span> pauses in this clip → <b id="wave-rate">0</b> per minute</div>
+        </div>
+        <svg id="wave" viewBox="0 0 1160 190" preserveAspectRatio="none" role="img" aria-label="Illustrative waveform with highlighted pauses"></svg>
+        <p class="muted small" id="pipe-text"></p>
+      </div>
+      <p class="muted small foot">Illustrative clip. The real rule (De Jong &amp; Bosker, 2013): silence ≥ 0.25 s. Because the script is automatic, my role as the app’s developer cannot bias the counting.</p>
+    </section>
+
+    <!-- 6 · WHY PAIRED -->
+    <section class="slide" data-title="Why a paired t-test">
+      <div class="eyebrow">4 · Data analysis · why this test?</div>
+      <h2>Same people twice → compare each person with themselves</h2>
+      <div class="seg" id="pair-seg">
+        <button class="on" data-m="raw">Raw scores</button>
+        <button data-m="diff">Each person’s change (T2 − T1)</button>
+      </div>
+      <div class="cols two tight">
+        <div class="card chartcard"><svg id="pair-svg" viewBox="0 0 640 440" role="img" aria-label="Paired data chart"></svg></div>
+        <div class="card">
+          <div id="pair-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · R WORKFLOW -->
+    <section class="slide" data-title="Analysis in R">
+      <div class="eyebrow">4 · Data analysis in R + Quarto</div>
+      <h2>Five steps, each one a few lines of R</h2>
+      <div class="rwrap">
+        <div class="rsteps" id="rsteps"></div>
+        <div class="rpanel">
+          <div class="rwhy" id="r-why"></div>
+          <pre class="code" id="r-code"></pre>
+          <div class="rout-head">Output <button id="r-run" class="mini">▶ Run</button></div>
+          <pre class="out" id="r-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · RESULTS -->
+    <section class="slide" data-title="Results">
+      <div class="eyebrow">5 · Results</div>
+      <h2>Pausing barely moved: 28.6 → 29.6 pauses per minute</h2>
+      <div class="cols results">
+        <div class="card chartcard">
+          <svg id="slope" viewBox="0 0 560 420" role="img" aria-label="Pauses per minute before and after practice for eight learners"></svg>
+          <div class="seg small"><button class="on" id="tgl-mean">Group mean ✓</button><button id="tgl-all">Show all codes</button></div>
+          <p class="muted small" id="slope-note">Hover or tap a line. Grey = one learner, red = group mean.</p>
+        </div>
+        <div class="statgrid">
+          <div class="stat"><small>Mean change</small><b>+1.0</b><span>pauses / min</span></div>
+          <div class="stat"><small>Paired t-test</small><b>t(7) = 0.49</b><span><b>p = .64</b></span></div>
+          <div class="stat"><small>95% CI</small><b>[−3.9, 5.9]</b><span>includes 0</span></div>
+          <div class="stat"><small>Effect size</small><b>dz = 0.17</b><span>very small</span></div>
+          <div class="stat wide2"><small>Individuals</small><b>5 paused more · 3 paused less</b><span>Shapiro p = .38 (OK) · Wilcoxon p = .74 (agrees)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · WHAT IT SAYS -->
+    <section class="slide" data-title="What the statistics say">
+      <div class="eyebrow">5 · Results · reading the statistics</div>
+      <h2>“No significant change” ≠ “practice does nothing”</h2>
+      <div class="card ci-card">
+        <svg id="ci" viewBox="0 0 1160 190" role="img" aria-label="Confidence interval on a number line"></svg>
+        <div class="seg small" id="ci-seg"><button class="on" data-m="ci">What we found</button><button data-m="power">What we could have detected</button></div>
+      </div>
+      <div class="cols three plain">
+        <div class="card"><h3>Why statistics?</h3><p>Eight people differ a lot. A test tells us whether the average change is bigger than random ups and downs.</p></div>
+        <div class="card"><h3>What they say</h3><p><b>p = .64</b>: if practice did nothing, a change this big would happen about 2 times in 3. The interval spans 0, so we <b>fail to reject H₀</b>.</p></div>
+        <div class="card"><h3>What it means</h3><p>Inconclusive. With 8 learners only big effects (dz ≥ 1.16) could show up. The data fit a small drop <em>and</em> a small rise.</p></div>
+      </div>
+    </section>
+
+    <!-- 10 · OTHER RESULTS -->
+    <section class="slide" data-title="Other measures">
+      <div class="eyebrow">5 · Results · extra checks</div>
+      <h2>Extra checks: still no reliable pattern</h2>
+      <div class="cols two tight">
+        <div class="card">
+          <h3>Three secondary measures <small>(Holm-adjusted p = 1.00 for all)</small></h3>
+          <table class="tbl">
+            <thead><tr><th>Measure</th><th>T1</th><th>T2</th><th>p</th><th>dz</th></tr></thead>
+            <tbody>
+              <tr><td>Phonation ratio</td><td>0.66</td><td>0.65</td><td>.370</td><td>−0.34</td></tr>
+              <tr><td>Mean pause (s)</td><td>0.73</td><td>0.73</td><td>.978</td><td>0.01</td></tr>
+              <tr><td>Mean run (s)</td><td>1.44</td><td>1.28</td><td>.404</td><td>−0.31</td></tr>
+            </tbody>
+          </table>
+          <p class="muted small">Three extra tests → a stricter (Holm) correction, so we don’t get fooled by chance.</p>
+        </div>
+        <div class="card chartcard">
+          <h3>More practice, more change? <small>ρ = .57, p = .14</small></h3>
+          <svg id="dose-svg" viewBox="0 0 520 330" role="img" aria-label="Practice minutes versus change in pauses"></svg>
+          <p class="muted small" id="dose-hint">Hover a dot. Positive = <em>more</em> pauses after practice. n = 8: a hint at most.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · CONCLUSIONS -->
+    <section class="slide" data-title="Conclusions">
+      <div class="eyebrow">6 · Conclusions</div>
+      <h2>An inconclusive pilot, and a clear plan for a better one</h2>
+      <div class="cols two tight">
+        <div class="card">
+          <h3>Takeaways</h3>
+          <ol class="take">
+            <li><b>No reliable change</b> in pauses per minute after two weeks (p = .64). We fail to reject H₀.</li>
+            <li><b>Not evidence of “no effect”</b>: n = 8 can only detect large effects (≈ 7 pauses/min).</li>
+            <li><b>Dose mattered little here</b>: practice ranged 5–183 min, with no reliable link to change.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Tap to see limits <small>→ next steps</small></h3>
+          <div class="limits" id="limits"></div>
+          <div class="limit-text" id="limit-text">Click a limitation to see how a follow-up study would fix it.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · DENIZ QUESTION -->
+    <section class="slide shotslide" data-title="Question from Deniz">
+      <div class="eyebrow">Questions · from the class</div>
+      <h2>A question from Deniz</h2>
+      <div class="shot" data-shot="deniz-question" data-label="Deniz’s question"></div>
+    </section>
+
+    <!-- 13 · MY ANSWER -->
+    <section class="slide shotslide" data-title="My answer">
+      <div class="eyebrow">Questions · from the class</div>
+      <h2>My answer to Deniz</h2>
+      <div class="shot" data-shot="deniz-answer" data-label="My answer to Deniz"></div>
+    </section>
+
+    <!-- 14 · GIFT MENU -->
+    <section class="slide" data-title="Gift Menu">
+      <div class="eyebrow">Where the data came from · the Langogo app</div>
+      <h2>And here is the Gift Menu in Langogo</h2>
+      <div class="cols gift">
+        <div class="phone"><div class="notch"></div><iframe id="gift-frame" title="Langogo Gift Menu" data-src="https://langogo-v3.vercel.app/gifts" loading="lazy" allow="clipboard-write"></iframe></div>
+        <div class="giftside">
+          <p>Learners earn <b>flowers</b> by practising, then spend them on gifts: plant a tree, donate a meal, or a coffee card.</p>
+          <a class="cta big" href="https://langogo-v3.vercel.app/gifts" target="_blank" rel="noopener">Open the Gift Menu ↗</a>
+          <div class="warm" id="warm-card"><i class="dot"></i><span id="warm-text">Warming up the Langogo server…</span></div>
+          <p class="muted small">langogo-v3.vercel.app/gifts</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15 · THANKS -->
+    <section class="slide thanks" data-title="Thank you">
+      <div class="petals" aria-hidden="true"></div>
+      <div class="eyebrow">Thank you</div>
+      <h1>Thank you, <span class="hl">Dr. Wiener</span>, and thank you, classmates!</h1>
+      <div class="cols two thanks-cols">
+        <div class="card"><h3>Dr. Wiener</h3><p>For teaching us to turn “I wonder…” into a testable question, and a t-test into a story anyone can follow. Your patience and clarity made R feel doable.</p></div>
+        <div class="card"><h3>My classmates</h3><p>For your questions, feedback and encouragement all semester, and for being such a generous audience today.</p></div>
+      </div>
+      <p class="muted">Also, thank you to the eight learners who gave their time and their voices.</p>
+      <button class="cta" id="flowers">Send some flowers 🌸</button>
+      <p class="contact">Daniel Long · hdlong@andrew.cmu.edu</p>
+    </section>
+
+  </div>
+</div>
+
+<div id="ui">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <div id="dots"></div>
+  <button id="next" aria-label="Next slide">›</button>
+  <span class="sp"></span>
+  <button id="btn-notes" title="Speaker notes (N)">Notes</button>
+  <button id="btn-timer" title="10-minute timer (T)">⏱</button>
+  <button id="btn-fs" title="Full screen (F)">⛶ Full screen</button>
+</div>
+<div id="progress"><i></i></div>
+<div id="timer" hidden>10:00</div>
+<aside id="notes" hidden><h4></h4><p></p></aside>
+<div id="warm-pill" title="Langogo backend status"><i class="dot"></i><span>Langogo server: waking up…</span></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

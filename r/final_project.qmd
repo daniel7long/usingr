@@ -1,0 +1,199 @@
+---
+title: "Final Project: Does Two Weeks of Langogo Practice Change How Often Learners Pause in Spontaneous French?"
+author: "Daniel Long"
+format:
+  html:
+    toc: true
+    code-fold: false
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# 0. Research question and hypotheses
+
+**Research question.** Do intermediate learners of French pause less often in spontaneous speech after two weeks of practice with the Langogo speaking app?
+
+**Design.** One group of 8 learners, measured twice (within-subject, *paired* design):
+T1 = pre-test (before practice), T2 = post-test (after two weeks of practice).
+Each learner recorded two unplanned speaking tasks at each time point.
+
+**Dependent variable (primary).** Silent pauses per minute (pauses of 0.25 s or longer), averaged over the two tasks.
+
+**Hypotheses (two-sided, alpha = .05).**
+
+- H0: the mean change in pauses per minute (T2 − T1) is 0.
+- H1: the mean change in pauses per minute (T2 − T1) is not 0.
+
+**Why a paired t-test?** The same 8 people were measured twice, so the two sets of scores are not independent. A paired t-test analyses each person's *difference score*, which removes stable differences between people (e.g., some people simply speak more slowly). Its assumption is that the difference scores are roughly normal, which I check with a Shapiro-Wilk test and a Q-Q plot. Because n = 8 is very small, I also run a Wilcoxon signed-rank test as a robustness check.
+
+# 1. Setup
+
+```{r setup}
+# Packages: tidyverse gives us read_csv(), dplyr verbs, tidyr, and ggplot2.
+# If a package is missing, install it once with install.packages("tidyverse").
+library(tidyverse)
+```
+
+# 2. Read the data
+
+The file `langogo_pauses.csv` has one row per participant per time point (8 x 2 = 16 rows).
+Participants are identified only by code (FR-XXXX). The columns are:
+
+| column | meaning |
+|---|---|
+| participant | anonymous code |
+| time | T1 = pre-test, T2 = post-test |
+| pauses_per_min | silent pauses (>= 0.25 s) per minute of speech, mean of 2 tasks |
+| phonation_ratio | proportion of the speaking span that is speech (not pause) |
+| mean_pause_s | mean pause length in seconds |
+| mlr_s | mean length of run (seconds of speech between pauses) |
+| span_s | length of the speaking span in seconds |
+| cefr, years_french | self-rated CEFR level and years of French study |
+| practice_min | total minutes of Langogo practice (from the app log) |
+
+```{r read}
+# read_csv() reads the file that sits in the same folder as this .qmd file.
+d <- read_csv("langogo_pauses.csv")
+
+# Make time a factor with T1 first, so plots and tables show T1 before T2.
+d$time <- factor(d$time, levels = c("T1", "T2"))
+
+# Quick checks: 16 rows, 8 participants, no missing values.
+glimpse(d)
+n_distinct(d$participant)
+sum(is.na(d))
+```
+
+# 3. Descriptive statistics
+
+```{r descr}
+# Mean, SD, minimum and maximum of each measure at each time point.
+desc <- d |>
+  group_by(time) |>
+  summarise(
+    n = n(),
+    pauses_mean = mean(pauses_per_min), pauses_sd = sd(pauses_per_min),
+    phon_mean = mean(phonation_ratio),  phon_sd = sd(phonation_ratio),
+    pause_len_mean = mean(mean_pause_s), pause_len_sd = sd(mean_pause_s),
+    run_mean = mean(mlr_s),             run_sd = sd(mlr_s)
+  )
+print(desc)
+```
+
+```{r plot-paired}
+# Each grey line is one learner; the red line is the group mean.
+ggplot(d, aes(x = time, y = pauses_per_min, group = participant)) +
+  geom_line(colour = "grey60") +
+  geom_point(colour = "grey40") +
+  stat_summary(aes(group = 1), fun = mean, geom = "line", colour = "red", linewidth = 1.2) +
+  stat_summary(aes(group = 1), fun = mean, geom = "point", colour = "red", size = 3) +
+  labs(x = "Time point", y = "Silent pauses per minute",
+       title = "Pause rate before and after two weeks of Langogo practice") +
+  theme_minimal()
+```
+
+# 4. Primary test: paired t-test on pauses per minute
+
+## 4.1 Put the data in "wide" form (one row per learner)
+
+```{r wide}
+# pivot_wider() turns T1 and T2 rows into two columns, so each learner has one row.
+w <- d |>
+  select(participant, time, pauses_per_min, phonation_ratio, mean_pause_s, mlr_s,
+         practice_min, cefr) |>
+  pivot_wider(names_from = time,
+              values_from = c(pauses_per_min, phonation_ratio, mean_pause_s, mlr_s))
+
+# Difference score = post minus pre. Positive = MORE pauses after practice.
+w$diff_pauses <- w$pauses_per_min_T2 - w$pauses_per_min_T1
+w |> select(participant, pauses_per_min_T1, pauses_per_min_T2, diff_pauses)
+```
+
+## 4.2 Check the normality assumption
+
+```{r normality}
+# Shapiro-Wilk: H0 = the differences are normally distributed.
+# p > .05 means we have no evidence against normality (with n = 8, power is low, so also look at the plot).
+shapiro.test(w$diff_pauses)
+
+qqnorm(w$diff_pauses); qqline(w$diff_pauses)
+```
+
+## 4.3 Run the paired t-test
+
+```{r ttest}
+# paired = TRUE tests whether the mean of (T2 - T1) differs from 0.
+tt <- t.test(w$pauses_per_min_T2, w$pauses_per_min_T1, paired = TRUE)
+tt
+
+# Effect size for paired data: Cohen's dz = mean difference / SD of differences.
+dz <- mean(w$diff_pauses) / sd(w$diff_pauses)
+dz
+```
+
+## 4.4 Robustness check: Wilcoxon signed-rank test
+
+```{r wilcox}
+# Does not assume normal differences; uses the ranks of the differences instead.
+wilcox.test(w$pauses_per_min_T2, w$pauses_per_min_T1, paired = TRUE)
+```
+
+# 5. Secondary measures
+
+Three other fluency measures are tested the same way. Because this is three extra tests, the p-values are adjusted with the Holm method.
+
+```{r secondary}
+# A small helper function: paired t-test + Cohen's dz for one measure.
+paired_row <- function(t1, t2, label) {
+  tt <- t.test(t2, t1, paired = TRUE)
+  tibble(measure = label,
+         mean_T1 = mean(t1), mean_T2 = mean(t2),
+         mean_diff = unname(tt$estimate),
+         t = unname(tt$statistic), df = unname(tt$parameter),
+         p = tt$p.value,
+         dz = mean(t2 - t1) / sd(t2 - t1))
+}
+
+sec <- bind_rows(
+  paired_row(w$phonation_ratio_T1, w$phonation_ratio_T2, "Phonation ratio"),
+  paired_row(w$mean_pause_s_T1,    w$mean_pause_s_T2,    "Mean pause length (s)"),
+  paired_row(w$mlr_s_T1,           w$mlr_s_T2,           "Mean length of run (s)")
+)
+sec$p_holm <- p.adjust(sec$p, method = "holm")
+print(sec)
+```
+
+# 6. Exploratory: does more practice go with a bigger change?
+
+```{r dose}
+# Each learner's total practice time (minutes) vs their change in pauses per minute.
+# n = 8, so this is only a rough, exploratory look. Spearman is used because it does not
+# assume a straight-line relationship or normal data.
+cor.test(w$practice_min, w$diff_pauses, method = "spearman")
+cor.test(w$practice_min, w$diff_pauses, method = "pearson")
+
+ggplot(w, aes(x = practice_min, y = diff_pauses)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE, colour = "red") +
+  labs(x = "Total Langogo practice (minutes)",
+       y = "Change in pauses per minute (T2 - T1)") +
+  theme_minimal()
+```
+
+# 7. Sensitivity: how big an effect could this study detect?
+
+```{r power}
+# With n = 8 pairs, alpha = .05 (two-sided) and 80% power, what is the smallest dz we could detect?
+# power.t.test() with type = "paired" solves for delta (in SD units, sd = 1).
+power.t.test(n = 8, power = 0.80, sd = 1, sig.level = 0.05, type = "paired")
+```
+
+# 8. Conclusion (see the written paper for the full discussion)
+
+- Pauses per minute did not change reliably after two weeks of practice (see the paired t-test in 4.3; the confidence interval includes 0), so we **fail to reject H0**.
+- The secondary measures also showed no reliable change after Holm correction.
+- With only 8 learners, the study could detect only large effects (dz of about 1.2 or more), so "no significant change" is **not** evidence that practice has no effect.
+- Practice time was highly uneven across learners (5 to 183 minutes), and its relation to change was not reliable.
