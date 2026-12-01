@@ -166,3 +166,12 @@ body.idle #ui{opacity:0}body.idle{cursor:none}
 .lessons{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:6px}
 .linkbar{position:absolute;right:64px;bottom:24px;width:426px;text-align:center}
 .linkbar .cta{background:var(--orange);font-size:22px;padding:14px 38px}.linkbar .cta:hover{background:var(--orange-d)}
+
+/* ---------- tasks slide ---------- */
+.cols.tasks{grid-template-columns:470px 1fr;gap:26px;align-items:start;margin-top:0}
+.taskcard{padding:14px 22px}.taskcard h3{font-size:21px;margin:0 0 8px}.taskcard h3 small{font-weight:500;color:var(--muted);font-size:15px}
+.taskcard img{display:block;height:410px;width:auto;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+.tasks-right{display:flex;flex-direction:column;gap:18px}
+.tasks-right .fr{font-size:34px;font-weight:700;line-height:1.25;margin:10px 0 8px;color:var(--ink)}
+.tasks-right .en{font-size:21px;color:var(--muted);margin:0 0 6px}
+#task1-line{font-size:22px;margin:4px 0 8px}
