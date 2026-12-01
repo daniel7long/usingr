@@ -6,7 +6,6 @@
 <title>Does Two Weeks of Langogo Practice Change How Often Learners Pause? · Daniel Long</title>
 <meta name="description" content="Intro to R final project presentation: a paired-sample study of pausing in spontaneous French speech.">
 <link rel="preconnect" href="https://langogo.onrender.com" crossorigin>
-<link rel="dns-prefetch" href="https://langogo-v3.vercel.app">
 <link rel="stylesheet" href="styles.css">
 <!-- Warm the Langogo backend the moment this page starts loading (before any script runs). -->
 <script>
@@ -24,7 +23,7 @@
       <h1>Does two weeks of <span class="hl">Langogo</span> practice change how often learners <span class="hl2">pause</span>?</h1>
       <p class="sub">A paired-sample study of spontaneous French speech</p>
       <div class="byline"><b>Daniel Long</b><span>Carnegie Mellon University</span></div>
-      <button class="cta" data-go="1">Start the talk <span>→</span></button>
+      <button class="cta" data-go="1">Let's get started! <span>→</span></button>
       <p class="hint">Press <kbd>F</kbd> for full screen · <kbd>←</kbd> <kbd>→</kbd> to move · <kbd>N</kbd> notes · <kbd>T</kbd> timer</p>
     </section>
 
@@ -48,13 +47,6 @@
           </div>
           <p class="muted small">Two-sided test, α = .05 (prior work does not clearly predict a direction).</p>
         </div>
-      </div>
-      <div class="poll" id="poll">
-        <span class="poll-q">Show of hands: after two weeks, learners pause…</span>
-        <button data-vote="less">Less <b>0</b></button>
-        <button data-vote="same">About the same <b>0</b></button>
-        <button data-vote="more">More <b>0</b></button>
-        <button class="ghost" data-vote="reset" title="Reset tally">↺</button>
       </div>
     </section>
 
@@ -185,31 +177,6 @@
       </div>
     </section>
 
-    <!-- 10 · OTHER RESULTS -->
-    <section class="slide" data-title="Other measures">
-      <div class="eyebrow">5 · Results · extra checks</div>
-      <h2>Extra checks: still no reliable pattern</h2>
-      <div class="cols two tight">
-        <div class="card">
-          <h3>Three secondary measures <small>(Holm-adjusted p = 1.00 for all)</small></h3>
-          <table class="tbl">
-            <thead><tr><th>Measure</th><th>T1</th><th>T2</th><th>p</th><th>dz</th></tr></thead>
-            <tbody>
-              <tr><td>Phonation ratio</td><td>0.66</td><td>0.65</td><td>.370</td><td>−0.34</td></tr>
-              <tr><td>Mean pause (s)</td><td>0.73</td><td>0.73</td><td>.978</td><td>0.01</td></tr>
-              <tr><td>Mean run (s)</td><td>1.44</td><td>1.28</td><td>.404</td><td>−0.31</td></tr>
-            </tbody>
-          </table>
-          <p class="muted small">Three extra tests → a stricter (Holm) correction, so we don’t get fooled by chance.</p>
-        </div>
-        <div class="card chartcard">
-          <h3>More practice, more change? <small>ρ = .57, p = .14</small></h3>
-          <svg id="dose-svg" viewBox="0 0 520 330" role="img" aria-label="Practice minutes versus change in pauses"></svg>
-          <p class="muted small" id="dose-hint">Hover a dot. Positive = <em>more</em> pauses after practice. n = 8: a hint at most.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- 11 · CONCLUSIONS -->
     <section class="slide" data-title="Conclusions">
       <div class="eyebrow">6 · Conclusions</div>
@@ -224,7 +191,7 @@
           </ol>
         </div>
         <div class="card">
-          <h3>Tap to see limits <small>→ next steps</small></h3>
+          <h3>Limits <small>→ next steps</small></h3>
           <div class="limits" id="limits"></div>
           <div class="limit-text" id="limit-text">Click a limitation to see how a follow-up study would fix it.</div>
         </div>
@@ -250,11 +217,10 @@
       <div class="eyebrow">Where the data came from · the Langogo app</div>
       <h2>And here is the Gift Menu in Langogo</h2>
       <div class="cols gift">
-        <div class="phone"><div class="notch"></div><iframe id="gift-frame" title="Langogo Gift Menu" data-src="https://langogo-v3.vercel.app/gifts" loading="lazy" allow="clipboard-write"></iframe></div>
+        <div class="phone"><img src="img/gift-menu.png" alt="Langogo Gift Menu screen"></div>
         <div class="giftside">
           <p>Learners earn <b>flowers</b> by practising, then spend them on gifts: plant a tree, donate a meal, or a coffee card.</p>
           <a class="cta big" href="https://langogo-v3.vercel.app/gifts" target="_blank" rel="noopener">Open the Gift Menu ↗</a>
-          <div class="warm" id="warm-card"><i class="dot"></i><span id="warm-text">Warming up the Langogo server…</span></div>
           <p class="muted small">langogo-v3.vercel.app/gifts</p>
         </div>
       </div>
@@ -289,7 +255,6 @@
 <div id="progress"><i></i></div>
 <div id="timer" hidden>10:00</div>
 <aside id="notes" hidden><h4></h4><p></p></aside>
-<div id="warm-pill" title="Langogo backend status"><i class="dot"></i><span>Langogo server: waking up…</span></div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
