@@ -33,6 +33,7 @@
     ['Deniz’s question · 0:15', 'Read Deniz’s question out loud.'],
     ['My answer · 0:20', 'Read the answer. Link it back to the limitations.'],
     ['Gift Menu · 0:30', 'A quick look at the Gift Menu in the app: flowers earned by practising become gifts. Click the orange button to open the live page.'],
+    ['References · 0:05', 'Leave this up for a moment while you say you are happy to share sources. Do not read it out.'],
     ['Thank you · 0:25', 'Thank Dr. Wiener and the whole class. Click “Send some flowers”.']
   ];
 

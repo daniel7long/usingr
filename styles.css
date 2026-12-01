@@ -158,3 +158,7 @@ body.idle #ui{opacity:0}body.idle{cursor:none}
 #warm-pill.ok{opacity:.0}#warm-pill.ok:hover{opacity:1}body:not(.fs) #warm-pill.ok{opacity:.8}
 @media (max-width:900px){#ui .sp,#btn-notes{display:none}}
 @media print{#ui,#progress,#timer,#notes,#warm-pill{display:none}}
+
+.refs{gap:20px;align-items:start}
+.refs .card{padding:16px 22px}.refs h3{font-size:21px;margin:0 0 6px;color:var(--green-d)}.refs h3:not(:first-child){margin-top:12px}
+.refs ol{margin:0;padding-left:26px}.refs li{font-size:16.5px;line-height:1.34;margin:0 0 8px;color:var(--ink);word-break:break-word}
