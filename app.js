@@ -23,6 +23,7 @@
     ['Title · 0:15', 'Hi everyone. I asked a simple question: if you practise speaking French in an app for two weeks, do you pause less when you talk? Press F for full screen.'],
     ['Question · 0:50', 'Langogo is my low-anxiety speaking app. The research question and the two hypotheses in plain words: H0 = no change, H1 = some change.'],
     ['Design · 0:45', 'One group, tested before and after: T1, two weeks of practice, T2. Click each box. 8 learners × 2 time points × 2 tasks = 32 recordings. Each person is their own control.'],
+    ['The tasks · 0:25', 'Show what learners actually did. Click Pre-test: Version A, a picture story about missing the bus, and a question about studying alone or with friends. Click Post-test: Version B, a kite stuck in a tree, and a question about sea or mountains. Same format, new content.'],
     ['Data collection · 0:40', 'Who: 8 volunteers, A2 to B2. What: two unprepared monologues. Hover the bars: practice ranged from 5 to 183 minutes; only two people reached the 120-minute goal. Remember this for the discussion.'],
     ['Measuring a pause · 0:50', 'Use the slider: a pause is any silence of at least 0.25 s. Slide it to show how the count changes with the rule. A script did this automatically, so I could not bias it as the app developer. Outcome: pauses per minute.'],
     ['Why a paired t-test · 0:50', 'Same people twice, so the scores are not independent. Toggle raw scores (huge overlap) vs each person’s change. The t-test asks: is the average change different from 0? Assumption: differences roughly normal, checked with Shapiro-Wilk.'],
@@ -140,6 +141,19 @@
     if (slides[i].dataset.title === 'Results') drawSlope();
     if (slides[i].dataset.title === 'What the statistics say') drawCI(ciMode);
   }
+
+  /* ---------- tasks slide: pre vs post ---------- */
+  const TASKS = {
+    pre: { img: 'img/task1-pre.png', alt: 'Task 1 picture story, Version A: a student oversleeps, misses the bus, gets caught in the rain, and a friend shares an umbrella and coffee', fr: 'Préfères-tu étudier seul(e) ou avec des amis ? Pourquoi ?', en: 'Do you prefer to study alone or with friends? Why?', line: 'A student oversleeps, misses the bus, gets caught in the rain, and a friend helps.' },
+    post: { img: 'img/task1-post.png', alt: 'Task 1 picture story, Version B: a girl’s kite gets stuck in a tree, a helper climbs a ladder to get it, and they share ice cream', fr: 'Préfères-tu passer tes vacances à la mer ou à la montagne ? Pourquoi ?', en: 'Do you prefer to spend your holidays at the sea or in the mountains? Why?', line: 'A girl’s kite gets stuck in a tree, a helper climbs up to get it, and they share ice cream.' }
+  };
+  function showTask(k) {
+    const t = TASKS[k];
+    $$('#task-seg button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+    const im = $('#task1-img'); im.src = t.img; im.alt = t.alt;
+    $('#task2-fr').textContent = t.fr; $('#task2-en').textContent = t.en; $('#task1-line').textContent = t.line;
+  }
+  $$('#task-seg button').forEach(b => b.onclick = () => showTask(b.dataset.v));
 
   /* ---------- slide 3: design timeline ---------- */
   const TL = {
